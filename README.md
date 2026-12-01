@@ -1,8 +1,9 @@
 # solana-rug-radar
 
-Real-time detection of **serial rug-pull operators** on Solana, built on
-[Solami](https://solami.dev)'s Blur data stream.
-Solami sidetrack, Colosseum Crypto World's Fair hackathon.
+> 🏅 **Honourable mention** — Solami sidetrack, Crypto World's Fair (Colosseum × Superteam), Dec 2026.
+> 83 builds on live Solana mainnet data. [Results announcement](https://x.com/useSolami/status/2127814395787174203)
+
+> Real-time detection of **serial rug-pull operators** on Solana, built on [Solami](…)'s Blur data stream.
 
 [![Watch the demo on YouTube](https://img.shields.io/badge/Watch%20the%20demo-3%20min%2C%20live%20on%20mainnet-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/eeqsJjTLrds)
 
@@ -40,12 +41,12 @@ Their endpoints are the photos; we make the movie.
 The rules come from a calibration on a real night of the stream (2026-09-26, 10.3 h, 19,447
 launches, 16.6 M swaps; [`docs/ANALISIS_calibracion.md`](docs/ANALISIS_calibracion.md)), **not**
 from the hypotheses we started with. Each alert level carries **its own** measured precision:
-someone receiving an alert must know how far to trust *that* alert, not an average of two rules.
+someone receiving an alert must know how far to trust _that_ alert, not an average of two rules.
 
-| Level | Rule | Precision (measured) | Lead before the drain |
-|---|---|---|---|
-| 🔴 **Red** — "get out" | The creator **adds liquidity to its own token** (`liquidity` add, provider = creator). No threshold: it is a fact of the event. | **97.9 %** (422 / 431, 431 different wallets) | p5 189 s · **p10 322 s** · p50 485 s · p90 597 s |
-| 🟠 **Amber** — "watch this one" | A token **graduates** and its creator **already drained another token** earlier. | **82.5 %** (359 / 435) | p10 36 s · p50 129 s · p90 1,132 s |
+| Level                           | Rule                                                                                                                            | Precision (measured)                          | Lead before the drain                            |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- | ------------------------------------------------ |
+| 🔴 **Red** — "get out"          | The creator **adds liquidity to its own token** (`liquidity` add, provider = creator). No threshold: it is a fact of the event. | **97.9 %** (422 / 431, 431 different wallets) | p5 189 s · **p10 322 s** · p50 485 s · p90 597 s |
+| 🟠 **Amber** — "watch this one" | A token **graduates** and its creator **already drained another token** earlier.                                                | **82.5 %** (359 / 435)                        | p10 36 s · p50 129 s · p90 1,132 s               |
 
 Together they flag 866 tokens, of which 781 were drained (90.2 %), covering **65.3 %** of the
 1,196 pool rugs of the night. That combined number describes the detector; it is never shown on
@@ -57,7 +58,7 @@ everything. 40–47 of these an hour, all night, one wallet per token. The 84.99
 of 422 cases) travels in the alert as a **confirmation fingerprint**, not as a rule: it marks the
 same set as the red rule, and an operator could change it with one digit.
 
-**Confirmed rug** (not an alert): a graduated token whose *tradable* liquidity reached **$1,000**
+**Confirmed rug** (not an alert): a graduated token whose _tradable_ liquidity reached **$1,000**
 and then fell to **≤ $5** (`detection.liquidityCollapse`). It closes the alerts on that token (with
 the lead time), is how precision is measured live, and is what the amber rule remembers. Its
 mechanism is recorded: `creator-pull`, `migration-pull`, `dev-dump`, `sell-off`,
@@ -77,15 +78,15 @@ transaction, in the same second. The detector confirms them instantly and rememb
 
 ### Signals we dropped, and why
 
-| Signal | Why it fell |
-|---|---|
-| > 10 launches in 24 h (alone) | 1.0 % precision: 216 of the 230 serial creators almost never graduate a token (spam, not rugs). Kept only to prioritize REST requests |
-| Sell share (few sells before the drain) | It was the red signal seen from another angle; with the corrected liquidity metric it **inverts** (AUC 0.67 the wrong way) |
-| Repeated final liquidity (1297.98, 1297.64…) | Drained pools end at ~$0: nothing left to repeat. The "repeated" values were the SOL stranded in the curve pool |
-| Name reuse across creators | 52 % of drained tokens vs 50 % of the rest |
-| `bundlers_count` (REST) | 0–2 in both groups |
-| Graduation speed | Legitimate tokens also graduate in 0 s |
-| Solami's `liquidity_usd` as the collapse source | After a liquidity `remove` it keeps showing ~2× the pre-drain pool for hours (1 in 6 red cases) |
+| Signal                                          | Why it fell                                                                                                                           |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| > 10 launches in 24 h (alone)                   | 1.0 % precision: 216 of the 230 serial creators almost never graduate a token (spam, not rugs). Kept only to prioritize REST requests |
+| Sell share (few sells before the drain)         | It was the red signal seen from another angle; with the corrected liquidity metric it **inverts** (AUC 0.67 the wrong way)            |
+| Repeated final liquidity (1297.98, 1297.64…)    | Drained pools end at ~$0: nothing left to repeat. The "repeated" values were the SOL stranded in the curve pool                       |
+| Name reuse across creators                      | 52 % of drained tokens vs 50 % of the rest                                                                                            |
+| `bundlers_count` (REST)                         | 0–2 in both groups                                                                                                                    |
+| Graduation speed                                | Legitimate tokens also graduate in 0 s                                                                                                |
+| Solami's `liquidity_usd` as the collapse source | After a liquidity `remove` it keeps showing ~2× the pre-drain pool for hours (1 in 6 red cases)                                       |
 
 All thresholds live in [`config/config.json`](config/config.json), never in the code. The red
 rule has none.
@@ -152,7 +153,7 @@ rule has none.
 - **One interface, two origins.** Live WebSocket and on-disk replay deliver events through the
   same `EventSource` interface and the same pipeline, so later phases cannot tell them apart:
   development and tests run without network, and replay is the fallback if stream access shrinks.
-- **Deduplication key chosen from data.** `signature + ix_index + inner_ix_index` is *not*
+- **Deduplication key chosen from data.** `signature + ix_index + inner_ix_index` is _not_
   unique: one swap instruction emits two events, one per side of the pair (5,868 collisions in
   our captures). Adding the mint makes it unique across 181k real events.
 - **Backpressure drops by priority, it never "stops reading".** A firehose cannot be paused:
@@ -174,7 +175,7 @@ rule has none.
   indexed it (51 of 105 live asks at 0–2 s; all 51 answered at 5–8 s). Known issue, left on
   purpose: re-polling serial creators takes ~2/3 of the budget.
 - **Restart without amnesia.** On a live start the last 24 h of the persisted raw lifecycle log
-  are replayed into the state (the raw log *is* the persistence: no second format).
+  are replayed into the state (the raw log _is_ the persistence: no second format).
 - **The detector needs no REST.** Both alert rules and the rug confirmation use the stream
   only: it works with a stream key and nothing else.
 - **Alerts are records, not log lines.** Level, rule, mint, creator, block time, receive time,
@@ -190,7 +191,7 @@ rule has none.
   calibration: red 431 / 422 and the same lead percentiles to the second; amber 436 / 360
   (analysis 435 / 359). The small rug-count difference (1,214 vs 1,196) is explained case by case
   in `docs/RESUMEN_Fase_4.md`.
-- **Least privilege.** The API key only needs the *Data API* role.
+- **Least privilege.** The API key only needs the _Data API_ role.
 
 ## Run it
 
@@ -244,14 +245,14 @@ Two things to know before reading the live counters:
 Times are **event time** (block time). The badge in the corner says which of these it is, and
 they never look alike:
 
-| Badge | Meaning |
-|---|---|
-| 🟢 `LIVE · 02:12:32 UTC` | Connected to the live stream. Each alert shows how many seconds after its block we raised it (1–2 s in real time; more, and labelled, when it came from the backfill sent on connecting: its lead is measured from the block, so the real warning was that much shorter). |
-| `STARTING · not live yet` | Rebuilding memory from the last 24 h of saved stream before connecting (~2 min). |
-| `LIVE STREAM NOT CONNECTED` | Reconnecting; what is on screen is not current. |
-| `REPLAY · recorded 2026-09-26 · 40×` | A recording through the real detector, 40 times faster. The clock is the recording's. |
-| `REPLAY FINISHED` | Final state, frozen; nothing is arriving (no events/s). |
-| `DISCONNECTED` | The page cannot reach the process. |
+| Badge                                | Meaning                                                                                                                                                                                                                                                                   |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 🟢 `LIVE · 02:12:32 UTC`             | Connected to the live stream. Each alert shows how many seconds after its block we raised it (1–2 s in real time; more, and labelled, when it came from the backfill sent on connecting: its lead is measured from the block, so the real warning was that much shorter). |
+| `STARTING · not live yet`            | Rebuilding memory from the last 24 h of saved stream before connecting (~2 min).                                                                                                                                                                                          |
+| `LIVE STREAM NOT CONNECTED`          | Reconnecting; what is on screen is not current.                                                                                                                                                                                                                           |
+| `REPLAY · recorded 2026-09-26 · 40×` | A recording through the real detector, 40 times faster. The clock is the recording's.                                                                                                                                                                                     |
+| `REPLAY FINISHED`                    | Final state, frozen; nothing is arriving (no events/s).                                                                                                                                                                                                                   |
+| `DISCONNECTED`                       | The page cannot reach the process.                                                                                                                                                                                                                                        |
 
 ![Dashboard replaying the bundled capture at 40×](docs/dashboard-replay.png)
 
